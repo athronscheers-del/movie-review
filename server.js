@@ -112,7 +112,44 @@ const server = http.createServer((req, res) => {
         });
         return;
     }
+
     
+    if (req.url === '/movies' && req.method === 'POST') {
+        parseBody(req, (err, newMovie) => {
+            if (err) {
+                res.writeHead(400);
+                res.end(JSON.stringify({ error: 'Invalid JSON body' }));
+                return;
+            }
+
+            readMovies((err, movies) => {
+                if (err) {
+                    res.writeHead(500);
+                    res.end(JSON.stringify({ error: 'Failed to read movies data' }));
+                    return;
+                }
+
+              
+                const maxId = movies.reduce((max, m) => m.id > max ? m.id : max, 0);
+                newMovie.id = maxId + 1;
+
+                movies.push(newMovie);
+
+                writeMovies(movies, (err) => {
+                    if (err) {
+                        res.writeHead(500);
+                        res.end(JSON.stringify({ error: 'Failed to save movie' }));
+                        return;
+                    }
+
+                    res.writeHead(201);
+                    res.end(JSON.stringify(newMovie));
+                });
+            });
+        });
+        return;
+    }
+   
     res.writeHead(404);
     res.end(JSON.stringify({ error: 'Route not found' }));
 });
