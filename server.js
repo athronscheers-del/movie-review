@@ -149,7 +149,52 @@ const server = http.createServer((req, res) => {
         });
         return;
     }
+
    
+    if (req.url.startsWith('/movies/') && req.method === 'PUT') {
+        const id = getIdFromUrl(req.url);
+
+        parseBody(req, (err, updatedData) => {
+            if (err) {
+                res.writeHead(400);
+                res.end(JSON.stringify({ error: 'Invalid JSON body' }));
+                return;
+            }
+
+            readMovies((err, movies) => {
+                if (err) {
+                    res.writeHead(500);
+                    res.end(JSON.stringify({ error: 'Failed to read movies data' }));
+                    return;
+                }
+
+                const index = movies.findIndex(m => m.id === id);
+
+                if (index === -1) {
+                    res.writeHead(404);
+                    res.end(JSON.stringify({ error: `Movie with id ${id} not found` }));
+                    return;
+                }
+
+                
+                movies[index] = { ...movies[index], ...updatedData, id: id };
+
+                writeMovies(movies, (err) => {
+                    if (err) {
+                        res.writeHead(500);
+                        res.end(JSON.stringify({ error: 'Failed to save movie' }));
+                        return;
+                    }
+
+                    res.writeHead(200);
+                    res.end(JSON.stringify(movies[index]));
+                });
+            });
+        });
+        return;
+    }
+
+    
     res.writeHead(404);
     res.end(JSON.stringify({ error: 'Route not found' }));
 });
