@@ -1,0 +1,18 @@
+[
+  {
+    "id": 1,
+    "title": "Mickey 17",
+    "director": "Bong Joon-ho",
+    "year": 2025,
+    "review": "A darkly comedic sci-fi thriller with brilliant social commentary.",
+    "rating": 4
+  },
+  {
+    "id": 2,
+    "title": "Superman",
+    "director": "James Gunn",
+    "year": 2025,
+    "review": "A hopeful and earnest return to the classic superhero spirit.",
+    "rating": 4
+  }
+]
