@@ -195,6 +195,43 @@ const server = http.createServer((req, res) => {
     }
 
     
+    if (req.url.startsWith('/movies/') && req.method === 'DELETE') {
+        const id = getIdFromUrl(req.url);
+
+        readMovies((err, movies) => {
+            if (err) {
+                res.writeHead(500);
+                res.end(JSON.stringify({ error: 'Failed to read movies data' }));
+                return;
+            }
+
+            const index = movies.findIndex(m => m.id === id);
+
+            if (index === -1) {
+                res.writeHead(404);
+                res.end(JSON.stringify({ error: `Movie with id ${id} not found` }));
+                return;
+            }
+
+            
+            const deletedMovie = movies.splice(index, 1)[0];
+
+            writeMovies(movies, (err) => {
+                if (err) {
+                    res.writeHead(500);
+                    res.end(JSON.stringify({ error: 'Failed to delete movie' }));
+                    return;
+                }
+
+                // 204 No Content for successful delete
+                res.writeHead(200);
+                res.end(JSON.stringify({ message: `Movie '${deletedMovie.title}' deleted successfully` }));
+            });
+        });
+        return;
+    }
+
+    
     res.writeHead(404);
     res.end(JSON.stringify({ error: 'Route not found' }));
 });
